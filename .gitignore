@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local Claude Code preview config
+.claude/launch.json
+
+__pycache__/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Downloaded CC0 source data and render frames
+.cache/

@@ -1,0 +1,158 @@
+.review {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.preview {
+  justify-self: center;
+  width: auto;
+  max-height: 44svh;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+}
+
+.private {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+/* One photo, full size */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  border-radius: var(--radius-lg);
+  background: var(--stage);
+  overflow: hidden;
+}
+
+.full {
+  width: auto;
+  max-height: 58svh;
+  object-fit: contain;
+}
+
+.turn {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(3 12 22 / 0.6);
+  color: #fff;
+  translate: 0 -50%;
+}
+
+.turn:disabled {
+  display: none;
+}
+
+.turn[aria-label^='Previous'] {
+  left: var(--space-3);
+}
+
+.turn[aria-label^='Next'] {
+  right: var(--space-3);
+}
+
+/* The photos of a day */
+.day {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.strip button,
+.grid button {
+  display: block;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.strip img {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+
+/* All photos */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+.grid button {
+  width: 100%;
+}
+
+.grid img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+
+.grid p {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.grid span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.compare figure {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.compare img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background: var(--surface-3);
+}
+
+.compare figcaption {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.compare figcaption strong {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

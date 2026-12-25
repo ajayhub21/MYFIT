@@ -1,0 +1,87 @@
+.page {
+  padding-top: calc(var(--nav-height) + env(safe-area-inset-top) + var(--space-4));
+  padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + var(--space-10));
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  min-height: 44px;
+  margin-bottom: var(--space-6);
+}
+
+.header h1 {
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+/* On phones the second part gets its own line, clear of the sun and moon. */
+@media (max-width: 699px) {
+  .header h1 > :global(.muted) {
+    display: block;
+    font-size: 0.8em;
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+  margin-bottom: var(--space-3);
+}
+
+.cardHeader h2 {
+  font-size: var(--text-xl);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: arrive var(--duration-slow) var(--ease-out);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (min-width: 700px) {
+  .card {
+    padding: var(--space-6);
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: calc(var(--nav-height) + var(--space-8));
+    padding-bottom: var(--space-20);
+  }
+
+  .header {
+    margin-bottom: var(--space-8);
+  }
+}

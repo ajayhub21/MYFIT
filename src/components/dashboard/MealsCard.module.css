@@ -1,0 +1,98 @@
+.total {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.total strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card ul {
+  margin-top: var(--space-3);
+}
+
+.extra {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.extra span:first-child {
+  padding-left: 38px;
+  color: var(--text);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding-left: 4px;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.add svg {
+  margin-right: 4px;
+  color: var(--accent);
+}
+
+.water {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.water > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.water > span {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.water strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.water [role='progressbar'] {
+  margin-top: var(--space-2);
+}
+
+.water button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.water button:active {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+  .water button:hover {
+    background: var(--surface-2);
+  }
+}

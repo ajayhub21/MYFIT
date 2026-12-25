@@ -1,0 +1,30 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.subtitle {
+  margin-top: var(--space-6);
+  font-size: var(--text-lg);
+}
+
+.form > .subtitle:first-child:last-of-type {
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+@media (max-width: 380px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+
+    <title>MYFIT</title>
+    <meta name="description" content="Personal gym, workout and weight-gain tracker." />
+    <!-- A personal app: keep it out of search results. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#040a14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MYFIT" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Pick sun or moon before first paint to avoid a flash. Mirrors src/lib/theme.ts. -->
+    <script>
+      ;(function () {
+        var theme
+        try {
+          var saved = JSON.parse(localStorage.getItem('myfit-theme') || 'null') || {}
+          if (saved.mode === 'light' || saved.mode === 'dark') theme = saved.mode
+          else if (saved.override && saved.override.until > Date.now()) theme = saved.override.theme
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          var hour = new Date().getHours()
+          theme = hour >= 6 && hour < 18 ? 'light' : 'dark'
+        }
+        var root = document.documentElement
+        root.setAttribute('data-theme', theme)
+        root.style.colorScheme = theme
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'light' ? '#eef6f9' : '#040a14')
+      })()
+    </script>
+  </head>
+
+  <body>
+    <noscript>
+      <p style="padding: 2rem; font-family: system-ui, sans-serif">MYFIT needs JavaScript to run.</p>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

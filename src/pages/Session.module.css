@@ -1,0 +1,297 @@
+.live {
+  min-height: 100svh;
+  padding-bottom: calc(190px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--border);
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 44rem;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 0 calc(var(--gutter) - 12px);
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+
+.bar p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.bar strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar p span {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.progress {
+  display: flex;
+  gap: 4px;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.progress li {
+  flex: 1;
+}
+
+/* Thin to look at, tall enough to tap */
+.progress button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 20px;
+}
+
+.progress button::before,
+.progress span {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--chart-track);
+}
+
+.progress span {
+  background: var(--accent);
+  transform-origin: left;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+
+.progress [aria-current]::before {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) 0;
+}
+
+/* The animation keeps its shape; the stage colour fills the rest of the width. */
+.stage {
+  position: relative;
+  height: clamp(180px, 27svh, 340px);
+  border-radius: var(--radius-lg);
+  background: var(--stage);
+  color: #dcebf5;
+  overflow: hidden;
+}
+
+.demo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+
+.stage .loop {
+  height: 100%;
+  border-radius: 0;
+  background: none !important;
+}
+
+/* Shadows on the floor fade out instead of ending at the edge of the animation. */
+.stage .loop img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.chip {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-md);
+  background: rgb(3 12 22 / 0.62);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.demo .chip {
+  left: auto;
+  right: var(--space-3);
+}
+
+.name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.name h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-tight);
+}
+
+.name button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.facts {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  font-weight: 500;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.hint svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.planned {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.bottom {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--gutter);
+}
+
+.steps > :is(:first-child, :last-child) {
+  flex: none;
+  padding: 0 var(--space-3);
+}
+
+.next {
+  flex: 1;
+  min-width: 0;
+}
+
+.next span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list {
+  margin-bottom: var(--space-5);
+}
+
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 68px;
+  padding: var(--space-2) 0;
+  text-align: left;
+}
+
+.list button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.list strong {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.list [aria-current] strong,
+.list svg {
+  color: var(--accent);
+}
+
+.small {
+  width: 52px;
+}

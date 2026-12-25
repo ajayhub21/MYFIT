@@ -1,0 +1,191 @@
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.demo {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.demoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.demoActions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.demoActions > button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.demoActions svg {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .demoActions > *:hover {
+    background: var(--surface-2);
+  }
+}
+
+.text {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.text h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.plan span {
+  color: var(--text-muted);
+}
+
+.question {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* The dots repeat the colours on the 3D athlete. */
+.muscles {
+  position: relative;
+  padding-left: var(--space-5);
+  line-height: 1.6;
+}
+
+.muscles::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.muscles[data-kind='helper']::before {
+  background: var(--deep);
+}
+
+.muscles span {
+  color: var(--text-muted);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  counter-reset: step;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+}
+
+.steps li::before {
+  content: counter(step);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.avoid {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.avoid li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.avoid li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--danger);
+}
+
+.quiet {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.history > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.history > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.history dt {
+  color: var(--text-muted);
+}
+
+.history dd {
+  font-weight: 500;
+}
+
+.source {
+  font-size: var(--text-sm);
+  color: var(--text-subtle);
+}
+
+.source a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .demo {
+    position: sticky;
+    top: 0;
+  }
+}

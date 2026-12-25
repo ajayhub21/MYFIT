@@ -1,0 +1,19 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  /* The meal list runs down the right side. */
+  .layout > :nth-child(3) {
+    grid-area: 1 / 2 / span 3;
+  }
+}

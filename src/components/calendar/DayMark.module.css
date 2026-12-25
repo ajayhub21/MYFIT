@@ -1,0 +1,40 @@
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.mark[data-status='trained'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.mark[data-status='recovered'] {
+  border: 2px solid var(--accent);
+  color: var(--accent);
+}
+
+.mark[data-status='missed'] {
+  border: 1.5px dashed var(--danger);
+  color: var(--danger);
+}
+
+.mark[data-status='planned'] {
+  border: 1.75px solid var(--text-subtle);
+}
+
+.mark[data-status='optional']::before,
+.mark[data-status='rest']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-subtle);
+}
+
+.mark[data-status='rest']::before {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}

@@ -1,0 +1,26 @@
+.main {
+  min-height: 100svh;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.warning {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-3);
+  width: min(40rem, calc(100% - 2 * var(--gutter)));
+  margin: calc(var(--nav-height) + env(safe-area-inset-top)) auto calc(var(--nav-height) * -1);
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: var(--surface-solid);
+  font-size: var(--text-sm);
+}
+
+.warning svg {
+  flex: none;
+  color: var(--danger);
+}

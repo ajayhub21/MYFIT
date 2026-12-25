@@ -1,0 +1,183 @@
+.ready,
+.working,
+.result {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.quiet {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.problem {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  line-height: 1.45;
+}
+
+.problem > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
+}
+
+/* What the phone should see, in the shape of a phone. */
+.example {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.example img {
+  width: auto;
+  height: clamp(220px, 34svh, 320px);
+  aspect-ratio: 3 / 4;
+  border: 5px solid var(--surface-3);
+  border-radius: 22px;
+  background: var(--stage);
+  object-fit: cover;
+}
+
+.example figcaption {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.tips {
+  display: grid;
+  gap: var(--space-3);
+  counter-reset: tip;
+  line-height: 1.5;
+}
+
+.tips li {
+  position: relative;
+  padding-left: 2.25rem;
+  counter-increment: tip;
+}
+
+.tips li::before {
+  content: counter(tip);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+}
+
+/* The video, with the followed joints on top. */
+.film {
+  --joint: #5fe0cf;
+  position: relative;
+  justify-self: center;
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  background: #03080f;
+  overflow: hidden;
+}
+
+.film video,
+.film .preview {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 46svh;
+}
+
+.film video + canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Has to be on the page to play on phones, but only the canvas is worth looking at. */
+.film .source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.working {
+  text-align: center;
+}
+
+.working .film {
+  min-width: 160px;
+  min-height: 220px;
+}
+
+.working [role='status'] {
+  font-weight: 600;
+}
+
+.verdict {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-snug);
+}
+
+.verdict strong {
+  font-weight: 600;
+}
+
+.findings {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.findings li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  line-height: 1.45;
+}
+
+.findings p {
+  padding-top: 3px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.findings [data-good='false'] .mark {
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
+  color: var(--warning);
+}
+
+.findings button {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}

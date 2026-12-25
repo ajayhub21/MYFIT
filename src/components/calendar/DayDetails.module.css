@@ -1,0 +1,137 @@
+.card {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.card > header {
+  margin-bottom: calc(var(--space-3) * -1);
+}
+
+.card h3 {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-base);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.plan {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.plan strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sessions {
+  margin: calc(var(--space-3) * -1) 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+
+.attend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.75px solid var(--text-subtle);
+  border-radius: 8px;
+}
+
+.attend[aria-pressed='true'] .box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.log {
+  border-block: 1px solid var(--border);
+}
+
+.log li + li {
+  border-top: 1px solid var(--border);
+}
+
+.log button,
+.log p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  text-align: left;
+}
+
+.log svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.log span {
+  flex: 1;
+}
+
+.log strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.note {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  text-align: left;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.note span {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.note span::first-letter {
+  text-transform: uppercase;
+}

@@ -1,0 +1,99 @@
+.stepper {
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: stretch;
+  min-height: 48px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.controls:focus-within {
+  border-color: var(--accent);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.button:active {
+  background: var(--accent-soft);
+}
+
+.button:disabled {
+  color: var(--text-subtle);
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25em;
+  align-self: center;
+  min-width: 0;
+}
+
+.value input {
+  width: auto;
+  min-width: 1.4ch;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-align: center;
+  field-sizing: content;
+}
+
+.value input:focus {
+  outline: none;
+}
+
+.value input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+.unit {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* For sweaty hands in the middle of a workout */
+.lg .controls {
+  grid-template-columns: 60px minmax(0, 1fr) 60px;
+  min-height: 64px;
+}
+
+.lg .value input {
+  font-size: 1.75rem;
+  letter-spacing: var(--tracking-snug);
+}

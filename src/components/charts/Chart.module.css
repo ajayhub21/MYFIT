@@ -1,0 +1,107 @@
+.chart {
+  position: relative;
+  height: clamp(220px, 30vh, 320px);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  /* A sideways finger reads the chart, up and down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.low {
+  height: 180px;
+}
+
+.chart svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.axis {
+  font-size: 0.75rem;
+  fill: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.wash {
+  fill: var(--chart-soft);
+}
+
+.dot {
+  fill: var(--chart);
+  stroke: var(--surface-solid);
+  stroke-width: 2;
+}
+
+.target {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.targetLabel,
+.endLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.targetLabel {
+  font-weight: 500;
+  fill: var(--text-muted);
+}
+
+.crosshair {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--chart);
+}
+
+.bar[data-dim] {
+  opacity: 0.45;
+}
+
+.tip {
+  position: absolute;
+  top: -10px;
+  z-index: 2;
+  display: grid;
+  min-width: 108px;
+  max-width: 152px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-md);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.tip strong {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+}

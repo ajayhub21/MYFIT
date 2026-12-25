@@ -1,0 +1,179 @@
+.sheet {
+  --drag: 0px;
+  width: 100%;
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: visible;
+  translate: 0 var(--drag);
+  transition:
+    translate var(--duration-slow) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+
+.sheet:not([open]) {
+  translate: 0 100%;
+  opacity: 0;
+}
+
+@starting-style {
+  .sheet[open] {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+.sheet::backdrop {
+  background: rgb(2 8 16 / 0.6);
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    overlay var(--duration-slow) allow-discrete,
+    display var(--duration-slow) allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(92svh, 92dvh);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3) var(--space-3) var(--gutter);
+  touch-action: none;
+}
+
+/* Handle: shows that the sheet can be pulled down */
+.top::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .close:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-1) var(--gutter) var(--space-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.body:last-child {
+  padding-bottom: max(var(--space-8), env(safe-area-inset-bottom));
+}
+
+.footer {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--gutter) max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+
+.footer > * {
+  flex: 1;
+}
+
+@media (min-width: 700px) {
+  .sheet {
+    width: min(32rem, calc(100% - 3rem));
+    margin: auto;
+  }
+
+  .lg {
+    width: min(58rem, calc(100% - 3rem));
+  }
+
+  .sm {
+    width: min(26rem, calc(100% - 3rem));
+  }
+
+  .sheet:not([open]) {
+    translate: 0 16px;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      translate: 0 16px;
+      opacity: 0;
+    }
+  }
+
+  .panel {
+    max-height: min(88svh, 54rem);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .top::before {
+    display: none;
+  }
+
+  .top {
+    padding-right: var(--space-4);
+    touch-action: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::backdrop {
+    transition: none;
+  }
+}
