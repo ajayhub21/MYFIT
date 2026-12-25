@@ -3,6 +3,7 @@ import { useToday } from '../../hooks/useToday'
 import { type DateKey, toKey } from '../../lib/dates'
 import { type Pose, removePhotos, savePhoto } from '../../lib/media'
 import { toast } from '../../lib/toast'
+import { poses } from '../../state/describe'
 import { Button, type ButtonProps } from '../ui/Button'
 import { TextField } from '../ui/Field'
 import { Icon } from '../ui/Icon'
@@ -10,12 +11,6 @@ import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import styles from './Photos.module.css'
 import { BlobImage } from './Picture'
-
-export const poses: { value: Pose; label: string }[] = [
-  { value: 'front', label: 'Front' },
-  { value: 'side', label: 'Side' },
-  { value: 'back', label: 'Back' },
-]
 
 interface AddPhotoProps {
   /** Today when left out. */

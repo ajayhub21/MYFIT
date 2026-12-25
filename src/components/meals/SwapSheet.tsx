@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { suits } from '../../data/meals'
 import type { DateKey } from '../../lib/dates'
-import { formatNumber, formatRupees, newId } from '../../lib/format'
+import { formatNumber, formatPortion, formatRupees, newId } from '../../lib/format'
 import { toast } from '../../lib/toast'
 import { useApp, useAppDispatch, useAppStore } from '../../state/hooks'
 import { asEaten } from '../../state/meals'
 import { daysSlice, mealsSlice } from '../../state/slices'
 import type { MealOption, MealSlot } from '../../state/types'
+import type { Picked } from '../food/FoodPicker'
 import { Button } from '../ui/Button'
 import { TextField } from '../ui/Field'
 import { Icon } from '../ui/Icon'
@@ -14,6 +15,7 @@ import { Sheet } from '../ui/Sheet'
 import { Stepper } from '../ui/Stepper'
 import styles from './SwapSheet.module.css'
 
+const FoodPicker = lazy(() => import('../food/FoodPicker').then((module) => ({ default: module.FoodPicker })))
 const { chooseMeal, editSlot, removeMeal, restoreMeals, saveMeal } = mealsSlice.actions
 
 /** Choose what a meal slot is made of, or write down your own. */
@@ -87,7 +89,7 @@ export function SwapSheet({ slot, date, onClose }: { slot: MealSlot; date: DateK
             </li>
           ))}
       </ul>
-      <Button variant="secondary" onClick={() => setEditing({ id: newId(), title: '', items: '', diet: 'veg', kcal: 300, protein: 10, cost: 30 })}>
+      <Button variant="secondary" onClick={() => setEditing({ id: newId(), title: '', items: '', diet: 'veg', kcal: 0, protein: 0, cost: 0 })}>
         <Icon name="plus" /> Add your own meal
       </Button>
     </Sheet>
@@ -105,7 +107,47 @@ interface MealEditorProps {
 
 function MealEditor({ meal, isNew, canDelete, onSave, onDelete, onClose }: MealEditorProps) {
   const [draft, setDraft] = useState(meal)
+  const [adding, setAdding] = useState(false)
   const change = (changes: Partial<MealOption>) => setDraft({ ...draft, ...changes })
+
+  const addFood = ({ title, kcal, protein, portion }: Picked) => {
+    const text = portion ? `${title} (${formatPortion(portion.amount, portion.unit)})` : title
+    setDraft((before) => ({
+      ...before,
+      title: before.title || title,
+      items: before.items ? `${before.items}, ${text}` : text,
+      kcal: before.kcal + kcal,
+      protein: Math.round((before.protein + protein) * 10) / 10,
+    }))
+  }
+
+  if (adding)
+    return (
+      <Sheet
+        key="foods"
+        title="Add to this meal"
+        tall
+        onClose={() => setAdding(false)}
+        footer={(close) => (
+          <>
+            <p className={styles.sum}>
+              {draft.items || 'Nothing added yet'}
+              <strong>
+                {formatNumber(draft.kcal)} kcal, {formatNumber(draft.protein)} g protein
+              </strong>
+            </p>
+            <Button size="lg" onClick={close}>
+              Done
+            </Button>
+          </>
+        )}
+      >
+        <Suspense>
+          <FoodPicker onAdd={addFood} />
+        </Suspense>
+      </Sheet>
+    )
+
   return (
     <Sheet
       title={isNew ? 'Your own meal' : 'Edit meal'}
@@ -126,7 +168,12 @@ function MealEditor({ meal, isNew, canDelete, onSave, onDelete, onClose }: MealE
     >
       <div className={styles.form}>
         <TextField label="Name" placeholder="Curd rice and boiled eggs" maxLength={80} value={draft.title} onChange={(event) => change({ title: event.target.value })} />
-        <TextField label="What is in it" placeholder="1½ cups of rice, 1 cup of curd, 2 eggs" maxLength={300} value={draft.items} onChange={(event) => change({ items: event.target.value })} />
+        <div>
+          <TextField label="What is in it" placeholder="1½ cups of rice, 1 cup of curd, 2 eggs" maxLength={300} value={draft.items} onChange={(event) => change({ items: event.target.value })} />
+          <Button variant="secondary" className={styles.addFood} onClick={() => setAdding(true)}>
+            <Icon name="search" /> Add foods from the list
+          </Button>
+        </div>
         <Stepper label="Calories" unit="kcal" step={10} max={5000} value={draft.kcal} onChange={(kcal) => change({ kcal })} />
         <Stepper label="Protein" unit="g" max={300} value={draft.protein} onChange={(protein) => change({ protein })} />
         <Stepper label="Cost" unit="₹" step={5} max={5000} value={draft.cost} onChange={(cost) => change({ cost })} />

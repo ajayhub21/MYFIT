@@ -31,10 +31,7 @@ export function Header() {
     <header className={cx(styles.header, scrolled && styles.scrolled)}>
       <div className={`container ${styles.inner}`}>
         <Link to="/" className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            M
-          </span>
-          MYFIT
+          MY FIT
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           <ul>

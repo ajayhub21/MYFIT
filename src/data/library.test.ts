@@ -127,6 +127,6 @@ describe('meal plan', () => {
   it('writes portions in plain words', () => {
     const [oats] = plan.slots[0].options.slice(1)
     expect(oats.items).toBe('½ bowl of oats (50 g dry), ½ glass of toned milk (250 ml)')
-    expect(plan.slots[3].options[0].items).toBe('1½ cups of cooked rice, 1 cup of dal, 1 cup of vegetable poriyal, 1 cup of curd, chicken curry (100 g cooked)')
+    expect(plan.slots[3].options[0].items).toBe('1½ cups of cooked rice, ½ cup of dal, 1 cup of vegetable poriyal, 1 cup of curd, 1 cup of chicken curry')
   })
 })

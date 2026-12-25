@@ -60,6 +60,10 @@
   overflow: hidden;
 }
 
+.tall .panel {
+  height: min(92svh, 92dvh);
+}
+
 .top {
   position: relative;
   display: flex;

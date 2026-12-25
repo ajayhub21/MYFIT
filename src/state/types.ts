@@ -133,6 +133,8 @@ export interface MealOption {
   protein: number
   /** Rough cost in rupees. */
   cost: number
+  /** Written or changed by hand. Fitting the plan to a goal leaves it alone. */
+  own?: boolean
 }
 
 export interface MealSlot {
@@ -158,8 +160,17 @@ export interface EatenMeal {
   cost: number
 }
 
+/** How much of a food from the food table: 2 cups of sambar. */
+export interface Portion {
+  food: string
+  unit: string
+  amount: number
+}
+
 export interface ExtraMeal extends EatenMeal {
   id: string
+  /** Missing when it was typed in by hand. */
+  portion?: Portion
 }
 
 export interface DayLog {
@@ -207,8 +218,20 @@ export interface FormCheck {
   video: boolean
 }
 
+export type Sex = 'male' | 'female'
+/** What most of the day looks like, apart from the gym. */
+export type Activity = 'sitting' | 'moving' | 'heavy'
+
 export interface Settings {
+  /** The first-time setup is done, or was skipped. */
+  welcomed: boolean
   name: string
+  sex: Sex | null
+  /** Year of birth. */
+  born: number | null
+  /** Centimetres. */
+  height: number | null
+  activity: Activity
   /** Body weight goal in kilograms. */
   target: number
   waterGoal: number

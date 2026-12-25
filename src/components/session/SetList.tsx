@@ -1,5 +1,5 @@
 import { cx } from '../../lib/cx'
-import { describeSet, unitNames } from '../../state/describe'
+import { describeSet, nameSet, unitNames } from '../../state/describe'
 import { useAppDispatch } from '../../state/hooks'
 import { weightStep } from '../../state/session'
 import { trainingSlice } from '../../state/slices'
@@ -9,15 +9,6 @@ import { Stepper } from '../ui/Stepper'
 import styles from './SetList.module.css'
 
 const { addSet, editSet, removeSet } = trainingSlice.actions
-
-/** "Warm-up", "Set 2", "Drop set", counted per kind. */
-export function nameSet(exercise: LoggedExercise, index: number): string {
-  const { kind } = exercise.sets[index]
-  const count = exercise.sets.filter((set) => set.kind === kind).length
-  const number = exercise.sets.slice(0, index + 1).filter((set) => set.kind === kind).length
-  if (kind === 'work') return `Set ${number}`
-  return `${kind === 'warmup' ? 'Warm-up' : 'Drop set'}${count > 1 ? ` ${number}` : ''}`
-}
 
 interface SetListProps {
   exercise: LoggedExercise

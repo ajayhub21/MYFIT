@@ -38,6 +38,10 @@
   margin-top: var(--space-4);
 }
 
+.fit {
+  margin-top: var(--space-3);
+}
+
 .quiet {
   margin-bottom: var(--space-4);
 }

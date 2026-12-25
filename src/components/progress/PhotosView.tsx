@@ -3,9 +3,10 @@ import { usePhotos } from '../../hooks/usePhotos'
 import { type DateKey, daysBetween, formatDate, relativeDay } from '../../lib/dates'
 import { formatKg, plural } from '../../lib/format'
 import { type Photo, photosBlocked, type Pose, subscribePhotos } from '../../lib/media'
+import { poses } from '../../state/describe'
 import { useApp } from '../../state/hooks'
 import { Card, Empty } from '../layout/Page'
-import { AddPhoto, poses } from '../photos/AddPhoto'
+import { AddPhoto } from '../photos/AddPhoto'
 import photoStyles from '../photos/Photos.module.css'
 import { PhotoSheet } from '../photos/PhotoSheet'
 import { BlobImage, FullPhoto } from '../photos/Picture'
@@ -32,7 +33,7 @@ export function PhotosView({ today }: { today: DateKey }) {
     return (
       <Card title="Progress photos">
         {blocked ? (
-          <Empty>This browser does not let the app store photos. Private windows often block it: open MYFIT in a normal window.</Empty>
+          <Empty>This browser does not let the app store photos. Private windows often block it: open MY FIT in a normal window.</Empty>
         ) : (
           <Empty action={buttons}>Take one photo after each workout, in the same place and the same light. In a few weeks you will see a difference the mirror hides. Photos stay on this device.</Empty>
         )}

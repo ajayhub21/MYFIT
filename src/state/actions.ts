@@ -2,11 +2,18 @@ import { useNavigate } from 'react-router'
 import type { DateKey } from '../lib/dates'
 import { formatKg, formatLitres, newId } from '../lib/format'
 import { toast } from '../lib/toast'
-import { useAppDispatch, useAppStore } from './hooks'
+import { useApp, useAppDispatch, useAppStore } from './hooks'
 import { asEaten, chosenMeal } from './meals'
 import { buildSession } from './session'
-import { bodySlice, daysSlice, notesSlice, routineSlice, trainingSlice } from './slices'
-import type { MealSlot, Note, NoteTopic, Workout } from './types'
+import { bodySlice, checksSlice, daysSlice, notesSlice, routineSlice, settingsSlice, trainingSlice } from './slices'
+import type { FormCheck, MealSlot, Note, NoteTopic, Settings, Workout } from './types'
+
+/** What people told the app about themselves, and a way to change it. */
+export function useSettings() {
+  const settings = useApp((data) => data.settings)
+  const dispatch = useAppDispatch()
+  return { settings, change: (changes: Partial<Settings>) => dispatch(settingsSlice.actions.change(changes)) }
+}
 
 /** Things people do in the app, each with its message and a way back. */
 export function useActions() {
@@ -53,6 +60,11 @@ export function useActions() {
     removeNote(note: Note) {
       dispatch(notesSlice.actions.removeNote(note.id))
       toast('Note deleted', { label: 'Undo', run: () => dispatch(notesSlice.actions.saveNote(note)) })
+    },
+
+    saveCheck(check: Omit<FormCheck, 'at'>) {
+      dispatch(checksSlice.actions.saveCheck({ ...check, at: Date.now() }))
+      toast('Form check saved')
     },
 
     /** Changes the routine, with a message that can take it back. */

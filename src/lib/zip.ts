@@ -83,7 +83,7 @@ export async function openZip(file: Blob): Promise<Map<string, () => Promise<Blo
       if (method === 0) return content
       // Someone unpacked the backup and packed it again.
       if (method === 8) return new Response(content.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()
-      throw new Error('This ZIP file is packed in a way MYFIT cannot open.')
+      throw new Error('This ZIP file is packed in a way MY FIT cannot open.')
     })
     at += 46 + name + extra + comment
   }

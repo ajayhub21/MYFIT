@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { type DateKey, formatDate } from '../../lib/dates'
 import { formatKg, formatLitres, formatNumber, plural } from '../../lib/format'
 import { useActions } from '../../state/actions'
-import { useApp } from '../../state/hooks'
+import { statusNames } from '../../state/describe'
+import { useAllData } from '../../state/hooks'
 import { eaten } from '../../state/meals'
 import { dayRecord, groupsOf } from '../../state/plan'
 import { routineSlice } from '../../state/slices'
@@ -20,13 +21,13 @@ import { Menu } from '../ui/Menu'
 import { ChooseWorkoutSheet } from '../workouts/ChooseWorkoutSheet'
 import { MoveDateSheet } from '../workouts/MoveDateSheet'
 import styles from './DayDetails.module.css'
-import { DayMark, statusNames } from './DayMark'
+import { DayMark } from './DayMark'
 
 type Open = 'move' | 'choose' | 'weight' | 'meal' | 'note' | Note | null
 
 /** Everything about one day: the plan, what was done, body weight, food, photos and notes. */
 export function DayDetails({ date, today }: { date: DateKey; today: DateKey }) {
-  const data = useApp((state) => state)
+  const data = useAllData()
   const { startWorkout, markGym, changeRoutine } = useActions()
   const [open, setOpen] = useState<Open>(null)
   const close = () => setOpen(null)

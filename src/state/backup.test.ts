@@ -83,7 +83,7 @@ describe('backups', () => {
   })
 
   it('says so when the file is something else', async () => {
-    await expect(openBackup(new Blob(['a shopping list']))).rejects.toThrow('not a MYFIT backup')
-    await expect(openBackup(await packZip([{ name: 'holiday.jpg', content: jpeg(1) }]))).rejects.toThrow('not a MYFIT backup')
+    await expect(openBackup(new Blob(['a shopping list']))).rejects.toThrow('not a MY FIT backup')
+    await expect(openBackup(await packZip([{ name: 'holiday.jpg', content: jpeg(1) }]))).rejects.toThrow('not a MY FIT backup')
   })
 })

@@ -1,0 +1,136 @@
+.page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: 100svh;
+  padding-block: calc(env(safe-area-inset-top) + var(--space-5)) calc(env(safe-area-inset-bottom) + var(--space-6));
+}
+
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 28rem);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+}
+
+.steps span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--chart-track);
+}
+
+.steps [data-on='true'] {
+  background: var(--accent);
+}
+
+.screen {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.screen h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-3xl);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-tight);
+}
+
+.screen h1:focus {
+  outline: none;
+}
+
+.screen header p {
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.missing {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.goal {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.goal dt {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.goal dd {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.2;
+}
+
+.goal dd span {
+  font-size: var(--text-base);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.buttons > [type='submit'] {
+  flex: 1;
+}
+
+.other {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.other button {
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    animation: next var(--duration-slow) var(--ease-out);
+  }
+}
+
+@keyframes next {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}

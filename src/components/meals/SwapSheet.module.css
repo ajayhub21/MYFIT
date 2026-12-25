@@ -76,3 +76,21 @@
   display: grid;
   gap: var(--space-5);
 }
+
+.addFood {
+  margin-top: var(--space-3);
+}
+
+.sum {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.sum strong {
+  font-weight: 600;
+  color: var(--text);
+}

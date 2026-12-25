@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { cx } from '../../lib/cx'
 import { addDays, type DateKey, formatDate, relativeDay } from '../../lib/dates'
 import { plural } from '../../lib/format'
-import { useApp } from '../../state/hooks'
+import { useAllData } from '../../state/hooks'
 import { weeklyGymDays } from '../../state/insights'
 import type { Note } from '../../state/types'
 import { BarChart } from '../charts/BarChart'
@@ -19,7 +19,7 @@ type Kind = 'workouts' | 'checks' | 'notes'
 const PAGE = 12
 
 export function HistoryView({ today }: { today: DateKey }) {
-  const data = useApp((state) => state)
+  const data = useAllData()
   const [only, setOnly] = useState<Kind | null>(null)
   const [shown, setShown] = useState(PAGE)
   const [note, setNote] = useState<Note | 'new' | null>(null)

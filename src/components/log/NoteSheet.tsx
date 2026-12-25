@@ -9,7 +9,7 @@ import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import styles from './Log.module.css'
 
-export const topics: { value: NoteTopic; label: string }[] = [
+const topics: { value: NoteTopic; label: string }[] = [
   { value: 'workout', label: 'Workout' },
   { value: 'food', label: 'Food' },
   { value: 'general', label: 'General' },

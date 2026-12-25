@@ -5,7 +5,8 @@ import styles from './Segmented.module.css'
 interface SegmentedProps<T extends string> {
   label: string
   options: readonly { value: T; label: string }[]
-  value: T
+  /** null while nothing is chosen. */
+  value: T | null
   onChange: (value: T) => void
   hideLabel?: boolean
   className?: string

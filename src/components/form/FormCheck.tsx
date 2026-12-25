@@ -9,9 +9,8 @@ import { useToday } from '../../hooks/useToday'
 import { asset } from '../../lib/asset'
 import { formatNumber, newId, plural } from '../../lib/format'
 import { saveVideo } from '../../lib/media'
-import { toast } from '../../lib/toast'
-import { useAppDispatch } from '../../state/hooks'
-import { checksSlice } from '../../state/slices'
+import { useActions } from '../../state/actions'
+import { toWorkOn } from '../../state/describe'
 import { Button } from '../ui/Button'
 import { Switch } from '../ui/Field'
 import { Icon } from '../ui/Icon'
@@ -23,11 +22,6 @@ import styles from './Form.module.css'
 
 type Good = Extract<Verdict, { problem: null }>
 type Stage = { name: 'ready' } | { name: 'working'; file: File } | { name: 'done'; file: File; sights: Sight[]; verdict: Good } | { name: 'failed'; message: string }
-
-export const toWorkOn = (findings: readonly { good: boolean }[]): string => {
-  const count = findings.filter(({ good }) => !good).length
-  return count ? `${plural(count, 'thing')} to work on` : 'all good'
-}
 
 /** Films a set with the phone's camera app and compares it with the guide, on this device. */
 export function FormCheck({ exercise, onClose }: { exercise: { name: string; demo: string }; onClose: () => void }) {
@@ -169,7 +163,7 @@ function Working({ file, onDone, onFail, onCancel }: { file: File; onDone: (sigh
 }
 
 function Result({ file, sights, verdict, exercise, onAgain, onClose }: { file: File; sights: Sight[]; verdict: Good; exercise: { name: string; demo: string }; onAgain: () => void; onClose: () => void }) {
-  const dispatch = useAppDispatch()
+  const { saveCheck } = useActions()
   const today = useToday()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [keep, setKeep] = useState(false)
@@ -179,8 +173,7 @@ function Result({ file, sights, verdict, exercise, onAgain, onClose }: { file: F
     const id = newId()
     try {
       if (keep) await saveVideo(id, file)
-      dispatch(checksSlice.actions.saveCheck({ id, date: today, at: Date.now(), demo: exercise.demo, name: exercise.name, reps: verdict.reps, findings: verdict.findings, video: keep }))
-      toast('Form check saved')
+      saveCheck({ id, date: today, demo: exercise.demo, name: exercise.name, reps: verdict.reps, findings: verdict.findings, video: keep })
       close()
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'The video could not be saved on this device.')

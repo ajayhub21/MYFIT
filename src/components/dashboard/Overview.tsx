@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { type DateKey, formatDate, formatDuration, monthGrid, monthOf, relativeDay, weekOf } from '../../lib/dates'
 import { formatKg, formatSigned, plural } from '../../lib/format'
-import { useApp } from '../../state/hooks'
+import { describeDay } from '../../state/describe'
+import { useAllData } from '../../state/hooks'
 import { consistency, dayRecord, gymDaysIn, nextWorkout, weekProgress, weightTrend } from '../../state/plan'
 import { doneSets } from '../../state/session'
-import { DayMark, describeDay } from '../calendar/DayMark'
+import { DayMark } from '../calendar/DayMark'
 import { WeightSheet } from '../log/WeightSheet'
 import { Meter } from '../ui/Meter'
 import styles from './Overview.module.css'
@@ -23,7 +24,7 @@ function Tile({ label, value, children }: { label: string; value: ReactNode; chi
 
 /** The numbers that matter, the week at a glance, and the last and next workouts. */
 export function Overview({ today }: { today: DateKey }) {
-  const data = useApp((state) => state)
+  const data = useAllData()
   const [weighing, setWeighing] = useState(false)
   const { body, settings, training, routine } = data
 

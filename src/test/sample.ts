@@ -14,7 +14,7 @@ const starts: Record<string, number> = { Chest: 20, Triceps: 12.5, Back: 25, Bic
 /** Eight weeks of believable training, weigh-ins, meals and notes that end the day before `today`. */
 export function sampleData(today: DateKey, weeks = 8): AppData {
   const since = addDays(today, -7 * weeks)
-  const data = readData({ routine: { since }, settings: { name: 'Alex', target: 65 } })
+  const data = readData({ routine: { since }, settings: { welcomed: true, name: 'Alex', sex: 'male', born: Number(today.slice(0, 4)) - 24, height: 170, activity: 'sitting', target: 65 } })
   const history: Session[] = []
   const days: Record<DateKey, DayLog> = {}
   const { slots } = startingMeals()

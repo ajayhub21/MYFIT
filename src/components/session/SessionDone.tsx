@@ -16,7 +16,7 @@ export function SessionDone({ session }: { session: Session }) {
   const [weighing, setWeighing] = useState(false)
   const weight = useApp((data) => data.body.find(({ date }) => date === session.date))
   useEffect(() => {
-    document.title = 'Workout saved | MYFIT'
+    document.title = 'Workout saved | MY FIT'
   }, [])
   return (
     <div className={`container ${styles.donePage}`}>

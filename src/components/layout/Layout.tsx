@@ -1,9 +1,9 @@
-import { Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useToday } from '../../hooks/useToday'
 import { getSaveState, subscribeSaveState } from '../../lib/saveState'
 import { followClock } from '../../lib/theme'
-import { useAppDispatch, useAppStore } from '../../state/hooks'
+import { useApp, useAppDispatch, useAppStore } from '../../state/hooks'
 import { daysToClose } from '../../state/plan'
 import { routineSlice } from '../../state/slices'
 import { OceanBackground } from '../scene/OceanBackground'
@@ -13,7 +13,10 @@ import { Header, TabBar } from './Header'
 import styles from './Layout.module.css'
 import { LiveBar } from './LiveBar'
 
+const Welcome = lazy(() => import('../welcome/Welcome').then((module) => ({ default: module.Welcome })))
+
 export function Layout() {
+  const welcomed = useApp((data) => data.settings.welcomed)
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const visited = useRef(pathname)
@@ -29,6 +32,20 @@ export function Layout() {
     visited.current = pathname
     mainRef.current?.focus({ preventScroll: true })
   }, [pathname])
+
+  if (!welcomed)
+    return (
+      <>
+        <OceanBackground />
+        <main id="main" className={styles.main}>
+          <SaveWarning />
+          <Suspense>
+            <Welcome />
+          </Suspense>
+        </main>
+        <Toaster />
+      </>
+    )
 
   return (
     <>

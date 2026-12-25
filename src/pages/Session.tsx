@@ -6,7 +6,7 @@ import { FormCheckButton } from '../components/form/FormCheckButton'
 import { FinishSheet } from '../components/session/FinishSheet'
 import { RestTimer } from '../components/session/RestTimer'
 import { SessionDone } from '../components/session/SessionDone'
-import { nameSet, SetList } from '../components/session/SetList'
+import { SetList } from '../components/session/SetList'
 import { Button } from '../components/ui/Button'
 import { TextArea } from '../components/ui/Field'
 import { Icon } from '../components/ui/Icon'
@@ -21,7 +21,7 @@ import { formatClock, relativeDay } from '../lib/dates'
 import { newId } from '../lib/format'
 import { holdOcean } from '../lib/oceanHold'
 import { toast } from '../lib/toast'
-import { describeRange, describeSets } from '../state/describe'
+import { describeRange, describeSets, nameSet } from '../state/describe'
 import { useApp, useAppDispatch } from '../state/hooks'
 import { logExercise, performances, readyFor } from '../state/session'
 import { trainingSlice } from '../state/slices'
@@ -67,7 +67,7 @@ function Live({ session, position }: { session: Workout; position: number }) {
 
   useWakeLock(settings.keepAwake)
   useEffect(() => {
-    document.title = `${session.name} | MYFIT`
+    document.title = `${session.name} | MY FIT`
   }, [session.name])
 
   const { exercises } = session

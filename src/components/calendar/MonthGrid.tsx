@@ -1,16 +1,17 @@
 import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { usePhotos } from '../../hooks/usePhotos'
 import { addDays, type DateKey, formatDate, formatMonth, monthGrid, monthOf, weekdays } from '../../lib/dates'
-import { useApp } from '../../state/hooks'
+import { describeDay } from '../../state/describe'
+import { useAllData } from '../../state/hooks'
 import { dayRecord } from '../../state/plan'
-import { DayMark, describeDay } from './DayMark'
+import { DayMark } from './DayMark'
 import styles from './MonthGrid.module.css'
 
 const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
 /** A month of gym days. Arrow keys move from day to day. */
 export function MonthGrid({ month, today, selected, onSelect }: { month: string; today: DateKey; selected: DateKey; onSelect: (date: DateKey) => void }) {
-  const data = useApp((state) => state)
+  const data = useAllData()
   const withPhoto = new Set(usePhotos()?.map(({ date }) => date))
   const tableRef = useRef<HTMLTableElement>(null)
   const keyboard = useRef(false)

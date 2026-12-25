@@ -15,7 +15,7 @@ interface PageProps {
 
 export function Page({ title, heading = title, action, children, className }: PageProps) {
   useEffect(() => {
-    document.title = title === 'Dashboard' ? 'MYFIT' : `${title} | MYFIT`
+    document.title = title === 'Dashboard' ? 'MY FIT' : `${title} | MY FIT`
   }, [title])
   return (
     <div className={cx('container', styles.page)}>

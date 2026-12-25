@@ -11,6 +11,21 @@ export const formatSigned = (value: number): string => `${value > 0 ? '+' : valu
 export const formatRupees = (amount: number): string => `₹${whole.format(amount)}`
 export const formatLitres = (ml: number): string => `${twoDecimals.format(ml / 1000)} L`
 
+const fractions: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
+const unchanged = new Set(['g', 'ml', 'tsp', 'tbsp', 'small', 'medium'])
+function unitName(amount: number, unit: string): string {
+  if (amount <= 1 || unchanged.has(unit)) return unit
+  const [first, ...rest] = unit.split(/ (?=with )/)
+  const many = first === 'half' ? 'halves' : first === 'mango' ? 'mangoes' : /(s|sh|ch)$/.test(first) ? `${first}es` : `${first}s`
+  return [many, ...rest].join(' ')
+}
+/** How much of a food: ½ cup, 2 pieces, 1½ cups, 150 g. */
+export function formatPortion(amount: number, unit: string): string {
+  const fraction = fractions[Math.round((amount % 1) * 100) / 100]
+  const count = fraction ? `${Math.floor(amount) || ''}${fraction}` : oneDecimal.format(amount)
+  return `${count} ${unitName(amount, unit)}`
+}
+
 export const plural = (count: number, one: string, many = `${one}s`): string => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 /** Reads what someone typed into a number field. Accepts a comma as the decimal sign. */

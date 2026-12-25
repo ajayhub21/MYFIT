@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { planExercise } from '../data/routine'
+import { habits } from './meals'
 import { consistency, dayRecord, daysToClose, nextWorkout, planFor, swapDates, weekProgress, weightTrend } from './plan'
 import { bestSet, buildSession, newBests, performances, readyFor, volumeOf } from './session'
 import { bodySlice, daysSlice, mealsSlice, routineSlice, trainingSlice } from './slices'
@@ -262,6 +263,20 @@ describe('meals', () => {
     expect(diets()).toContain('nonveg')
   })
 
+  it('remembers what is eaten often, recent days first', () => {
+    const store = freshStore()
+    const idli = (id: string, amount: number) => ({ id, title: 'Idli', kcal: 54 * amount, protein: 2 * amount, cost: 0, portion: { food: 'idli', unit: 'piece', amount } })
+    for (const [date, meal] of [
+      ['2026-06-01', { id: 'old', title: 'Cake', kcal: 175, protein: 2, cost: 0 }],
+      ['2026-12-19', idli('a', 2)],
+      ['2026-12-20', { id: 'b', title: 'Amma’s kurma', kcal: 230, protein: 6, cost: 0 }],
+      ['2026-12-21', idli('c', 4)],
+    ] as const) store.dispatch(daysSlice.actions.addExtra({ date, meal }))
+    const found = habits(store.getState().days, MONDAY)
+    expect(found.map(({ meal }) => meal.id)).toEqual(['c', 'b'])
+    expect(readData(JSON.parse(pack(store.getState())).data).days['2026-12-21'].extras[0]).toEqual(idli('c', 4))
+  })
+
   it('keeps what was eaten as it was, even if the plan changes later', () => {
     const store = freshStore()
     store.dispatch(daysSlice.actions.tickMeal({ date: MONDAY, slot: 'lunch', meal: { title: 'Rice & fish', kcal: 800, protein: 40, cost: 80 } }))
@@ -317,6 +332,26 @@ describe('saving', () => {
     vi.useRealTimers()
   })
 
+  it('brings meals from the first version up to date, but not the ones changed by hand', () => {
+    const data = JSON.parse(JSON.stringify(readData({ routine: { since: MONDAY } })))
+    const breakfast = data.meals.slots.find((slot: { id: string }) => slot.id === 'breakfast')
+    const [idli, , dosa] = breakfast.options
+    Object.assign(idli, { kcal: 566, protein: 26 })
+    Object.assign(dosa, { kcal: 700 })
+    breakfast.options.push({ id: 'mine', title: 'Curd rice', items: '', diet: 'veg', kcal: 400, protein: 9, cost: 15 })
+    const options = (from: unknown, version: number) => readData(from, version).meals.slots.find(({ id }) => id === 'breakfast')!.options
+
+    const upgraded = options(data, 1)
+    expect(upgraded[0]).toMatchObject({ id: 'breakfast-idli-egg', kcal: 556 })
+    expect(upgraded[0].own).toBeUndefined()
+    expect(upgraded[2]).toMatchObject({ kcal: 700, own: true })
+    expect(upgraded.at(-1)).toMatchObject({ id: 'mine', kcal: 400, own: true })
+    expect(options(data, 2)[0].kcal).toBe(566)
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ app: 'MYFIT', version: 1, savedAt: 1, data }))
+    expect(load().data!.meals.slots.find(({ id }) => id === 'breakfast')!.options[0].kcal).toBe(556)
+  })
+
   it('puts damaged data aside instead of throwing it away', () => {
     localStorage.setItem(STORAGE_KEY, '{"app":"MYFIT","data":')
     expect(load()).toEqual({ data: undefined, damaged: true })
@@ -362,8 +397,8 @@ describe('backups', () => {
   })
 
   it('refuse other files with a clear message', () => {
-    expect(() => readBackup('hello')).toThrow(/not a MYFIT backup/)
-    expect(() => readBackup('{"app":"Other","data":{}}')).toThrow(/not a MYFIT backup/)
+    expect(() => readBackup('hello')).toThrow(/not a MY FIT backup/)
+    expect(() => readBackup('{"app":"Other","data":{}}')).toThrow(/not a MY FIT backup/)
     expect(() => readBackup('{"app":"MYFIT","version":99,"data":{}}')).toThrow(/newer version/)
   })
 })

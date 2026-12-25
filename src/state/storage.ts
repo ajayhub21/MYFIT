@@ -3,11 +3,11 @@ import { startingRoutine } from '../data/routine'
 import { type DateKey, isDateKey, toKey } from '../lib/dates'
 import { newId } from '../lib/format'
 import { startingSettings } from './slices'
-import type { AppData, DayLog, EatenMeal, FormCheck, LoggedExercise, LoggedSet, MealOption, MealSlot, Note, PlannedDay, PlannedExercise, Session, WeighIn, Workout } from './types'
+import type { AppData, DayLog, EatenMeal, FormCheck, LoggedExercise, LoggedSet, MealOption, MealSlot, Note, PlannedDay, PlannedExercise, Portion, Session, WeighIn, Workout } from './types'
 
 export const STORAGE_KEY = 'myfit-data'
-/** Raise this when the shape of the data changes, and convert older data in `read`. */
-export const VERSION = 1
+/** Raise this when the shape of the data changes, and convert older data in `readData`. */
+export const VERSION = 2
 
 /** The same envelope is used in the browser's storage and in backup files. */
 interface Envelope {
@@ -40,6 +40,7 @@ function byDate<T>(value: unknown, read: (item: unknown) => T): Record<DateKey, 
 const units = ['reps', 'seconds', 'minutes'] as const
 const kinds = ['training', 'recovery'] as const
 const diets = ['veg', 'egg', 'nonveg'] as const
+const activities = ['sitting', 'moving', 'heavy'] as const
 
 function readPlanned(value: unknown): PlannedExercise | null {
   if (!isObject(value)) return null
@@ -120,11 +121,20 @@ const readEaten = (value: unknown): EatenMeal => {
   return { title: text(fields.title, 'Meal'), kcal: number(fields.kcal, 0), protein: number(fields.protein, 0), cost: number(fields.cost, 0) }
 }
 
+function readPortion(value: unknown): Portion | null {
+  if (!isObject(value) || !text(value.food) || !text(value.unit)) return null
+  return { food: text(value.food), unit: text(value.unit), amount: number(value.amount, 1, 0, 10_000) }
+}
+
 const readDay = (value: unknown): DayLog => {
   const fields = fieldsOf(value)
   return {
     eaten: Object.fromEntries(Object.entries(fieldsOf(fields.eaten)).map(([slot, meal]) => [slot, readEaten(meal)])),
-    extras: listOf(fields.extras, (item) => (isObject(item) ? { ...readEaten(item), id: idOf(item) } : null)),
+    extras: listOf(fields.extras, (item) => {
+      if (!isObject(item)) return null
+      const portion = readPortion(item.portion)
+      return { ...readEaten(item), id: idOf(item), ...(portion && { portion }) }
+    }),
     water: number(fields.water, 0, 0, 20_000),
     gym: flag(fields.gym),
   }
@@ -132,7 +142,18 @@ const readDay = (value: unknown): DayLog => {
 
 function readOption(value: unknown): MealOption | null {
   if (!isObject(value)) return null
-  return { ...readEaten(value), id: idOf(value), items: text(value.items), diet: oneOf(value.diet, diets, 'veg') }
+  return { ...readEaten(value), id: idOf(value), items: text(value.items), diet: oneOf(value.diet, diets, 'veg'), ...(value.own === true && { own: true }) }
+}
+
+/** Calories of the ready-made meals in version 1, which had no mark for meals changed by hand. */
+const firstMeals: Record<string, number> = {
+  'pre-dates': 174, 'pre-oats': 169, 'pre-toast': 245, 'breakfast-idli-egg': 566, 'breakfast-idli': 558, 'breakfast-dosa': 546, 'breakfast-pongal': 598, 'breakfast-oats': 538, 'snack-shake': 348, 'snack-peanuts': 280, 'snack-gram': 298, 'lunch-chicken': 868, 'lunch-egg': 898, 'lunch-soya': 818, 'lunch-fish': 798, 'evening-chana': 245, 'evening-gram': 248, 'evening-egg': 286, 'dinner-egg': 590, 'dinner-dal': 630, 'dinner-paneer': 640, 'dinner-chicken': 560, 'dinner-dosa': 715, 'milk-plain': 148, 'milk-dates': 217,
+}
+/** Version 1: ready-made meals get the improved numbers, meals changed by hand are marked. */
+function upgradeMeals(slots: MealSlot[]): MealSlot[] {
+  const latest = new Map(startingMeals().slots.flatMap(({ options }) => options.map((option) => [option.id, option])))
+  const upgrade = (option: MealOption): MealOption => (option.kcal === firstMeals[option.id] ? latest.get(option.id)! : { ...option, own: true })
+  return slots.map((slot) => ({ ...slot, options: slot.options.map(upgrade) }))
 }
 
 function readSlot(value: unknown): MealSlot | null {
@@ -173,7 +194,7 @@ const readWeighIn = (value: unknown): WeighIn | null =>
   isObject(value) && isDateKey(value.date) && typeof value.kg === 'number' && value.kg > 0 && value.kg < 500 ? { date: value.date, kg: value.kg } : null
 
 /** Turns anything into valid app data. Missing or damaged parts fall back to a fresh start for that part only. */
-export function readData(value: unknown): AppData {
+export function readData(value: unknown, version = VERSION): AppData {
   const data = fieldsOf(value)
   const today = toKey(new Date())
 
@@ -188,7 +209,8 @@ export function readData(value: unknown): AppData {
   const rest = fieldsOf(live.rest)
 
   const meals = fieldsOf(data.meals)
-  const slots = listOf(meals.slots, readSlot)
+  const saved = listOf(meals.slots, readSlot)
+  const slots = version < 2 ? upgradeMeals(saved) : saved
   const settings = fieldsOf(data.settings)
   const defaults = startingSettings()
 
@@ -218,7 +240,12 @@ export function readData(value: unknown): AppData {
     notes: listOf(data.notes, readNote).sort((a, b) => a.at - b.at),
     checks: listOf(data.checks, readCheck).sort((a, b) => a.at - b.at),
     settings: {
+      welcomed: flag(settings.welcomed),
       name: text(settings.name),
+      sex: settings.sex === 'male' || settings.sex === 'female' ? settings.sex : null,
+      born: numberOrNull(settings.born, 2100),
+      height: numberOrNull(settings.height, 260),
+      activity: oneOf(settings.activity, activities, defaults.activity),
       target: number(settings.target, defaults.target, 20, 300),
       waterGoal: number(settings.waterGoal, defaults.waterGoal, 250, 10_000),
       restAuto: flag(settings.restAuto, defaults.restAuto),
@@ -249,7 +276,7 @@ export function load(storage: Storage = localStorage): Loaded {
     if (!saved) return { data: undefined, damaged: false }
     const envelope: unknown = JSON.parse(saved)
     if (!isObject(envelope) || !isObject(envelope.data)) throw new Error('Not MYFIT data')
-    return { data: readData(envelope.data), damaged: false }
+    return { data: readData(envelope.data, number(envelope.version, 1)), damaged: false }
   } catch {
     try {
       if (saved) storage.setItem(`${STORAGE_KEY}-damaged`, saved)
@@ -264,7 +291,7 @@ export function load(storage: Storage = localStorage): Loaded {
 /* Backup files                                                               */
 /* -------------------------------------------------------------------------- */
 
-export const NOT_A_BACKUP = 'This file is not a MYFIT backup. Choose the file that MYFIT saved.'
+export const NOT_A_BACKUP = 'This file is not a MY FIT backup. Choose the file that MY FIT saved.'
 
 /** Reads the data in a backup file. Throws an Error with a message for the person using the app. */
 export function readBackup(file: string): AppData {
@@ -275,8 +302,8 @@ export function readBackup(file: string): AppData {
     throw new Error(NOT_A_BACKUP)
   }
   if (!isObject(envelope) || envelope.app !== 'MYFIT' || !isObject(envelope.data)) throw new Error(NOT_A_BACKUP)
-  if (number(envelope.version, 0) > VERSION) throw new Error('This backup comes from a newer version of MYFIT. Reload the app to update it, then try again.')
-  return readData(envelope.data)
+  if (number(envelope.version, 0) > VERSION) throw new Error('This backup comes from a newer version of MY FIT. Reload the app to update it, then try again.')
+  return readData(envelope.data, number(envelope.version, 1))
 }
 
 const joined = <T>(mine: T[], theirs: T[], key: (item: T) => string): T[] => [...new Map([...theirs, ...mine].map((item) => [key(item), item])).values()]
@@ -306,6 +333,6 @@ export function restoreBackup(mine: AppData, backup: AppData): AppData {
     days,
     notes: joined(mine.notes, backup.notes, ({ id }) => id).sort((a, b) => a.at - b.at),
     checks: joined(mine.checks, backup.checks, ({ id }) => id).sort((a, b) => a.at - b.at),
-    settings: { ...backup.settings, lastBackup: mine.settings.lastBackup ?? backup.settings.lastBackup },
+    settings: { ...backup.settings, welcomed: true, lastBackup: mine.settings.lastBackup ?? backup.settings.lastBackup },
   }
 }

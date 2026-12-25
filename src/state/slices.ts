@@ -216,9 +216,10 @@ export const mealsSlice = createSlice({
     saveMeal(state, { payload }: PayloadAction<{ slot: string; option: MealOption }>) {
       const slot = state.slots.find(({ id }) => id === payload.slot)
       if (!slot) return
-      const at = slot.options.findIndex(({ id }) => id === payload.option.id)
-      if (at >= 0) slot.options[at] = payload.option
-      else slot.options.push(payload.option)
+      const option = { ...payload.option, own: true }
+      const at = slot.options.findIndex(({ id }) => id === option.id)
+      if (at >= 0) slot.options[at] = option
+      else slot.options.push(option)
     },
     removeMeal(state, { payload }: PayloadAction<{ slot: string; option: string }>) {
       const slot = state.slots.find(({ id }) => id === payload.slot)
@@ -249,7 +250,12 @@ export const checksSlice = createSlice({
 })
 
 export const startingSettings = (): Settings => ({
+  welcomed: false,
   name: '',
+  sex: null,
+  born: null,
+  height: null,
+  activity: 'sitting',
   target: 65,
   waterGoal: 3000,
   restAuto: true,

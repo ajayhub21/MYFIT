@@ -1,34 +1,40 @@
 import { useEffect, useState } from 'react'
-import { formatLitres } from '../../lib/format'
+import { useGoal } from '../../hooks/useGoal'
+import { formatLitres, formatNumber } from '../../lib/format'
 import { DAY_STARTS, NIGHT_STARTS, setThemeMode, type ThemeMode, useThemeMode } from '../../lib/theme'
 import { saveAnimations, savedShare, worksOffline } from '../../offline/offline'
-import { useApp, useAppDispatch } from '../../state/hooks'
-import { settingsSlice } from '../../state/slices'
-import type { Settings } from '../../state/types'
+import { useSettings } from '../../state/actions'
 import { Button } from '../ui/Button'
-import { Switch, TextField } from '../ui/Field'
+import { Switch } from '../ui/Field'
 import { Icon } from '../ui/Icon'
 import { Meter } from '../ui/Meter'
 import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
 import { Stepper } from '../ui/Stepper'
+import { AboutYou, DayActivity, Height, Target } from './Details'
 import styles from './Settings.module.css'
-
-function useSettings() {
-  const settings = useApp((data) => data.settings)
-  const dispatch = useAppDispatch()
-  return { settings, change: (changes: Partial<Settings>) => dispatch(settingsSlice.actions.change(changes)) }
-}
 
 export function ProfileSheet({ onClose }: { onClose: () => void }) {
   const { settings, change } = useSettings()
+  const goal = useGoal()
   return (
     <Sheet title="Profile" size="sm" onClose={onClose}>
       <div className={styles.form}>
-        <TextField label="Name" autoComplete="given-name" maxLength={40} value={settings.name} onChange={(event) => change({ name: event.target.value })} />
-        <Stepper label="Target body weight" unit="kg" value={settings.target} step={0.5} min={30} max={200} onChange={(target) => change({ target })} />
-        <Stepper label="Water goal per day" unit="ml" value={settings.waterGoal} step={250} min={500} max={8000} onChange={(waterGoal) => change({ waterGoal })} />
-        <p className={styles.hint}>That is {formatLitres(settings.waterGoal)} a day. Changes are saved as you make them.</p>
+        {goal.own ? (
+          <p className={styles.goal}>
+            Your daily goal is <strong>{formatNumber(goal.kcal)} kcal</strong> and <strong>{formatNumber(goal.protein)} g protein</strong>, from these details and your last weigh-in.
+          </p>
+        ) : (
+          <p className={styles.goal}>With your sex, age and a weigh-in, the app works out how much you need to eat a day.</p>
+        )}
+        <AboutYou />
+        <Height />
+        <Target />
+        <DayActivity />
+        <div>
+          <Stepper label="Water goal per day" unit="ml" value={settings.waterGoal} step={250} min={500} max={8000} onChange={(waterGoal) => change({ waterGoal })} />
+          <p className={styles.hint}>That is {formatLitres(settings.waterGoal)} a day. Changes are saved as you make them.</p>
+        </div>
       </div>
     </Sheet>
   )
@@ -99,7 +105,7 @@ function Offline() {
   return (
     <section className={styles.stack}>
       <h3>Without internet</h3>
-      <p>MYFIT opens and records without internet. {share < 1 ? 'An animation is kept once you have seen it, or save them all now (24 MB).' : 'All animations are saved on this device.'}</p>
+      <p>MY FIT opens and records without internet. {share < 1 ? 'An animation is kept once you have seen it, or save them all now (24 MB).' : 'All animations are saved on this device.'}</p>
       {saving && <Meter label="Saving the animations" value={share} max={1} />}
       {share < 1 && (
         <Button variant="secondary" disabled={saving} onClick={() => void save()}>
@@ -118,9 +124,9 @@ function Offline() {
 /** iPhones and iPads have no install button of their own. */
 export function InstallSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title="Install MYFIT" size="sm" onClose={onClose}>
+    <Sheet title="Install MY FIT" size="sm" onClose={onClose}>
       <div className={styles.form}>
-        <p>In Safari, tap the Share button, then Add to Home Screen. MYFIT then opens like any other app.</p>
+        <p>In Safari, tap the Share button, then Add to Home Screen. MY FIT then opens like any other app.</p>
         <p className={styles.hint}>It also keeps your data safer: Safari can clear what a website saved when you do not open it for a week.</p>
       </div>
     </Sheet>

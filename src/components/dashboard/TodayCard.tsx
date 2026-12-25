@@ -3,7 +3,7 @@ import { useNow } from '../../hooks/useNow'
 import { type DateKey, formatClock, formatDate, formatDuration, formatTime } from '../../lib/dates'
 import { formatNumber, plural } from '../../lib/format'
 import { useActions } from '../../state/actions'
-import { useApp } from '../../state/hooks'
+import { useAllData } from '../../state/hooks'
 import { dayRecord, estimateSeconds, groupsOf, nextWorkout } from '../../state/plan'
 import { doneSets, volumeOf } from '../../state/session'
 import type { PlannedExercise, Session, Workout } from '../../state/types'
@@ -26,7 +26,7 @@ function Status({ icon, children, tone }: { icon: IconName; children: string; to
 
 /** What today is about: the planned workout, the one that is running, how it went, or a rest day. */
 export function TodayCard({ today }: { today: DateKey }) {
-  const data = useApp((state) => state)
+  const data = useAllData()
   const { startWorkout } = useActions()
   const [choosing, setChoosing] = useState(false)
   const record = dayRecord(data, today, today)

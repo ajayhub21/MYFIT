@@ -43,3 +43,14 @@
   background: var(--danger-soft);
   font-size: var(--text-sm);
 }
+
+.goal {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  line-height: 1.5;
+}
+
+.goal strong {
+  font-weight: 600;
+}

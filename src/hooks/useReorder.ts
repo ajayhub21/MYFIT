@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 interface Drag {
   id: string
@@ -19,15 +19,18 @@ export function useReorder(ids: readonly string[], onMove: (id: string, to: numb
   const pointerY = useRef(0)
   const [drag, setDrag] = useState<Drag | null>(null)
 
-  const track = useEffectEvent(() => {
+  const track = useCallback(() => {
     const start = grab.current
-    if (!start || !drag) return
+    if (!start) return
     const offset = pointerY.current + window.scrollY - start.y
-    const own = start.rows[drag.from]
-    const middle = own.top + own.height / 2 + offset
-    const to = start.rows.filter(({ top, height }, i) => i !== drag.from && middle > top + height / 2).length
-    if (offset !== drag.offset || to !== drag.to) setDrag({ ...drag, offset, to })
-  })
+    setDrag((drag) => {
+      if (!drag) return drag
+      const own = start.rows[drag.from]
+      const middle = own.top + own.height / 2 + offset
+      const to = start.rows.filter(({ top, height }, i) => i !== drag.from && middle > top + height / 2).length
+      return offset !== drag.offset || to !== drag.to ? { ...drag, offset, to } : drag
+    })
+  }, [])
 
   // While dragging near the top or bottom of the screen, the page scrolls along.
   const dragging = drag !== null
@@ -46,7 +49,7 @@ export function useReorder(ids: readonly string[], onMove: (id: string, to: numb
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [dragging])
+  }, [dragging, track])
 
   const finish = (commit: boolean) => {
     if (commit && drag && drag.to !== drag.from) onMove(drag.id, drag.to)

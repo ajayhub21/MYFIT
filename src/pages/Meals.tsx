@@ -9,11 +9,13 @@ import { Button } from '../components/ui/Button'
 import { Icon } from '../components/ui/Icon'
 import { Meter } from '../components/ui/Meter'
 import { Segmented } from '../components/ui/Segmented'
-import { dietNames } from '../data/meals'
+import { ProfileSheet } from '../components/settings/SettingsSheets'
+import { dietNames, fitPlan } from '../data/meals'
+import { useGoal } from '../hooks/useGoal'
 import { useToday } from '../hooks/useToday'
 import { cx } from '../lib/cx'
 import { relativeDay } from '../lib/dates'
-import { formatKg, formatNumber, formatRupees } from '../lib/format'
+import { formatKg, formatNumber, formatPortion, formatRupees } from '../lib/format'
 import { toast } from '../lib/toast'
 import { useActions } from '../state/actions'
 import { useApp, useAppDispatch } from '../state/hooks'
@@ -28,7 +30,7 @@ const diets = (Object.keys(dietNames) as Diet[]).map((value) => ({ value, label:
 /** 13:00 → 1:00 pm */
 const clock = (time: string) => {
   const [hours, minutes] = time.split(':').map(Number)
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'am' : 'pm'}`
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')}\u00a0${hours < 12 ? 'am' : 'pm'}`
 }
 
 export default function Meals() {
@@ -43,11 +45,20 @@ export default function Meals() {
   const [swapping, setSwapping] = useState<MealSlot | null>(null)
   const [adding, setAdding] = useState(false)
   const [note, setNote] = useState<Note | 'new' | null>(null)
+  const [profile, setProfile] = useState(false)
+  const goal = useGoal()
 
   const [plan, had] = [planned(meals), eaten(day)]
   const advice = gainAdvice(weightTrend(body, target))
   const foodNotes = notes.filter(({ topic }) => topic === 'food').slice(-3).reverse()
   const slots = [...meals.slots].sort((a, b) => a.time.localeCompare(b.time))
+
+  const fittedPlan = fitPlan(meals, goal.kcal)
+  const fitted = planned(fittedPlan)
+  const fit = () => {
+    dispatch(mealsSlice.actions.restoreMeals(fittedPlan))
+    toast(`Meals changed to ${formatNumber(fitted.kcal)} kcal a day`, { label: 'Undo', run: () => dispatch(mealsSlice.actions.restoreMeals(meals)) })
+  }
 
   const chooseDiet = (diet: Diet) => {
     dispatch(mealsSlice.actions.chooseDiet(diet))
@@ -69,20 +80,30 @@ export default function Meals() {
           <div className={styles.totals}>
             <div>
               <p className={styles.big}>
-                {formatNumber(had.kcal)} <span className="muted">of {formatNumber(plan.kcal)} kcal</span>
+                {formatNumber(had.kcal)} <span className="muted">of {formatNumber(goal.kcal)} kcal</span>
               </p>
-              <Meter label="Calories today" value={had.kcal} max={plan.kcal} valueText={`${formatNumber(had.kcal)} of ${formatNumber(plan.kcal)} kilocalories`} />
+              <Meter label="Calories today" value={had.kcal} max={goal.kcal} valueText={`${formatNumber(had.kcal)} of ${formatNumber(goal.kcal)} kilocalories`} />
             </div>
             <div>
               <p className={styles.big}>
-                {formatNumber(had.protein)} <span className="muted">of {formatNumber(plan.protein)} g protein</span>
+                {formatNumber(had.protein)} <span className="muted">of {formatNumber(goal.protein)} g protein</span>
               </p>
-              <Meter label="Protein today" value={had.protein} max={plan.protein} valueText={`${formatNumber(had.protein)} of ${formatNumber(plan.protein)} grams`} />
+              <Meter label="Protein today" value={had.protein} max={goal.protein} valueText={`${formatNumber(had.protein)} of ${formatNumber(goal.protein)} grams`} />
             </div>
           </div>
           <p className={styles.cost}>
-            This plan costs about {formatRupees(plan.cost)} a day, {formatRupees(Math.round((plan.cost * 30) / 100) * 100)} a month.
+            The meals below add up to {formatNumber(plan.kcal)} kcal and {formatNumber(plan.protein)} g protein, for about {formatRupees(plan.cost)} a day or {formatRupees(Math.round((plan.cost * 30) / 100) * 100)} a month.
           </p>
+          {goal.own && Math.abs(plan.kcal - goal.kcal) > 120 && fitted.kcal !== plan.kcal && (
+            <Button size="sm" variant="secondary" className={styles.fit} onClick={fit}>
+              Fit the meals to my goal
+            </Button>
+          )}
+          {!goal.own && (
+            <Button size="sm" variant="secondary" className={styles.fit} onClick={() => setProfile(true)}>
+              Work out my own goal
+            </Button>
+          )}
         </Card>
 
         <Card title="Meals">
@@ -133,6 +154,7 @@ export default function Meals() {
                 <li key={extra.id}>
                   <span>
                     <strong>{extra.title}</strong>
+                    {extra.portion && `${formatPortion(extra.portion.amount, extra.portion.unit)}: `}
                     {formatNumber(extra.kcal)} kcal, {formatNumber(extra.protein)} g protein
                   </span>
                   <button
@@ -179,6 +201,7 @@ export default function Meals() {
 
       {swapping && <SwapSheet slot={swapping} date={today} onClose={() => setSwapping(null)} />}
       {adding && <MealSheet extraOnly onClose={() => setAdding(false)} />}
+      {profile && <ProfileSheet onClose={() => setProfile(false)} />}
       {note === 'new' && <NoteSheet topic="food" onClose={() => setNote(null)} />}
       {note && note !== 'new' && <NoteSheet note={note} onClose={() => setNote(null)} />}
     </Page>

@@ -13,13 +13,17 @@ interface SheetProps {
   /** Actions that stay in reach at the bottom. Gets a function that closes the sheet. */
   footer?: ReactNode | ((close: () => void) => ReactNode)
   size?: 'sm' | 'md' | 'lg'
+  /** Keeps the full height while the content changes, as in a search. */
+  tall?: boolean
 }
+
+const Footer = ({ children, close }: { children: SheetProps['footer']; close: () => void }) => <footer className={styles.footer}>{typeof children === 'function' ? children(close) : children}</footer>
 
 /**
  * Panel on a native <dialog>: slides up from the bottom on phones and sits in the middle on larger
  * screens. The browser takes care of focus, Escape and the phone's Back button.
  */
-export function Sheet({ title, onClose, children, footer, size = 'md' }: SheetProps) {
+export function Sheet({ title, onClose, children, footer, size = 'md', tall }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const drag = useRef<{ y: number; at: number } | null>(null)
   const titleId = useId()
@@ -63,7 +67,7 @@ export function Sheet({ title, onClose, children, footer, size = 'md' }: SheetPr
   return createPortal(
     <dialog
       ref={dialogRef}
-      className={cx(styles.sheet, styles[size])}
+      className={cx(styles.sheet, styles[size], tall && styles.tall)}
       aria-labelledby={titleId}
       onClose={(event) => event.target === event.currentTarget && void onClosed()}
       onClick={(event) => event.target === event.currentTarget && close()}
@@ -78,7 +82,7 @@ export function Sheet({ title, onClose, children, footer, size = 'md' }: SheetPr
           </button>
         </header>
         <div className={styles.body}>{children}</div>
-        {footer && <footer className={styles.footer}>{typeof footer === 'function' ? footer(close) : footer}</footer>}
+        {footer && <Footer close={close}>{footer}</Footer>}
       </div>
     </dialog>,
     document.body,

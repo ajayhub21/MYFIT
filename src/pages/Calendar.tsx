@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { DayDetails } from '../components/calendar/DayDetails'
-import { DayMark, statusNames } from '../components/calendar/DayMark'
+import { DayMark } from '../components/calendar/DayMark'
 import { MonthGrid } from '../components/calendar/MonthGrid'
 import { Card, Page } from '../components/layout/Page'
 import { Icon } from '../components/ui/Icon'
 import { useToday } from '../hooks/useToday'
 import { addMonths, type DateKey, formatMonth, isDateKey, monthGrid, monthOf } from '../lib/dates'
 import { plural } from '../lib/format'
-import { useApp } from '../state/hooks'
+import { statusNames } from '../state/describe'
+import { useAllData } from '../state/hooks'
 import { type DayStatus, dayRecord, gymDaysIn } from '../state/plan'
 import styles from './Calendar.module.css'
 
@@ -16,7 +17,7 @@ const legend: DayStatus[] = ['trained', 'recovered', 'planned', 'missed', 'rest'
 
 export default function Calendar() {
   const today = useToday()
-  const data = useApp((state) => state)
+  const data = useAllData()
   const [params, setParams] = useSearchParams()
   const asked = params.get('date')
   const selected = isDateKey(asked) ? asked : today
