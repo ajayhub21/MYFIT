@@ -9,38 +9,51 @@ interface Drag {
   height: number
 }
 
+/** Where the pointer and every row were on the page when the drag began. */
+interface Grab {
+  id: string
+  from: number
+  y: number
+  /** The pointer on the screen. */
+  screenY: number
+  rows: { top: number; height: number }[]
+}
+
+/** How far the row has been dragged, and which place in the list that is. */
+function placeOf({ from, y, rows }: Grab, pointerY: number): Pick<Drag, 'offset' | 'to'> {
+  const offset = pointerY + window.scrollY - y
+  const middle = rows[from].top + rows[from].height / 2 + offset
+  return { offset, to: rows.filter(({ top, height }, i) => i !== from && middle > top + height / 2).length }
+}
+
 /**
  * Drag to reorder a vertical list, by mouse, touch or keyboard.
  * Spread `handle(id)` on the grip, and `row(id)` on each row.
  */
 export function useReorder(ids: readonly string[], onMove: (id: string, to: number) => void) {
   const listRef = useRef<HTMLUListElement>(null)
-  const grab = useRef<{ y: number; rows: { top: number; height: number }[] } | null>(null)
+  const grab = useRef<Grab | null>(null)
   const pointerY = useRef(0)
   const [drag, setDrag] = useState<Drag | null>(null)
 
   const track = useCallback(() => {
-    const start = grab.current
-    if (!start) return
-    const offset = pointerY.current + window.scrollY - start.y
-    setDrag((drag) => {
-      if (!drag) return drag
-      const own = start.rows[drag.from]
-      const middle = own.top + own.height / 2 + offset
-      const to = start.rows.filter(({ top, height }, i) => i !== drag.from && middle > top + height / 2).length
-      return offset !== drag.offset || to !== drag.to ? { ...drag, offset, to } : drag
-    })
+    if (!grab.current) return
+    const { offset, to } = placeOf(grab.current, pointerY.current)
+    setDrag((drag) => (drag && (offset !== drag.offset || to !== drag.to) ? { ...drag, offset, to } : drag))
   }, [])
 
-  // While dragging near the top or bottom of the screen, the page scrolls along.
+  // While dragging towards the top or bottom of the screen, the page scrolls along. A row picked up
+  // close to an edge must not set the page moving by itself, so the pointer has to move that way first.
   const dragging = drag !== null
   useEffect(() => {
     if (!dragging) return
     let frame = 0
     const step = () => {
-      const edge = 110
       const y = pointerY.current
-      const speed = y < edge ? y - edge : y > window.innerHeight - edge ? y - (window.innerHeight - edge) : 0
+      const moved = y - (grab.current?.screenY ?? y)
+      const top = 110
+      const bottom = window.innerHeight - 110
+      const speed = y < top && moved < -8 ? y - top : y > bottom && moved > 8 ? y - bottom : 0
       if (speed) {
         window.scrollBy({ top: speed / 7, behavior: 'instant' })
         track()
@@ -51,8 +64,15 @@ export function useReorder(ids: readonly string[], onMove: (id: string, to: numb
     return () => cancelAnimationFrame(frame)
   }, [dragging, track])
 
-  const finish = (commit: boolean) => {
-    if (commit && drag && drag.to !== drag.from) onMove(drag.id, drag.to)
+  /** Counts where the pointer let go. What is on the screen can lag behind that on a busy phone. */
+  const drop = (y: number) => {
+    const start = grab.current
+    if (!start) return
+    const { to } = placeOf(start, y)
+    letGo()
+    if (to !== start.from) onMove(start.id, to)
+  }
+  const letGo = () => {
     grab.current = null
     setDrag(null)
   }
@@ -65,7 +85,10 @@ export function useReorder(ids: readonly string[], onMove: (id: string, to: numb
       event.currentTarget.setPointerCapture(event.pointerId)
       pointerY.current = event.clientY
       grab.current = {
+        id,
+        from,
         y: event.clientY + window.scrollY,
+        screenY: event.clientY,
         rows: rows.map((row) => {
           const { top, height } = row.getBoundingClientRect()
           return { top: top + window.scrollY, height }
@@ -78,8 +101,8 @@ export function useReorder(ids: readonly string[], onMove: (id: string, to: numb
       pointerY.current = event.clientY
       track()
     },
-    onPointerUp: () => finish(true),
-    onPointerCancel: () => finish(false),
+    onPointerUp: (event: PointerEvent) => drop(event.clientY),
+    onPointerCancel: letGo,
     onKeyDown: (event: KeyboardEvent) => {
       const at = ids.indexOf(id)
       const to = event.key === 'ArrowUp' ? at - 1 : event.key === 'ArrowDown' ? at + 1 : -1
