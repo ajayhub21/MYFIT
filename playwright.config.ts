@@ -3,8 +3,10 @@ import { defineConfig, devices } from '@playwright/test'
 /**
  * Browser tests against the production build (vite preview). They use the Edge already installed on
  * Windows (channel: 'msedge'), so no Playwright browser download is needed. Run: npm run test:e2e
+ * With MYFIT_URL set to the address of the live site, they try that instead.
  */
-const BASE = 'http://localhost:4181/MYFIT/'
+const LIVE = process.env.MYFIT_URL
+const BASE = LIVE ?? 'http://localhost:4181/MYFIT/'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -25,10 +27,12 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'], channel: 'msedge' } },
     { name: 'desktop', use: { ...devices['Desktop Edge'], channel: 'msedge' }, testMatch: /(visit|routine)\.spec\.ts/ },
   ],
-  webServer: {
-    command: 'npm run build && npx vite preview --port 4181 --strictPort --bypass-lock',
-    url: BASE,
-    reuseExistingServer: true,
-    timeout: 180_000,
-  },
+  webServer: LIVE
+    ? undefined
+    : {
+        command: 'npm run build && npx vite preview --port 4181 --strictPort --bypass-lock',
+        url: BASE,
+        reuseExistingServer: true,
+        timeout: 180_000,
+      },
 })

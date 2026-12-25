@@ -3,6 +3,7 @@
 A personal gym, workout and weight-gain tracker for the phone: the weekly routine with a 3D
 demonstration of every exercise, every set and weight, a gym calendar, an affordable Chennai meal plan,
 and progress towards a goal weight. Made for one person's own use, not a commercial product.
+Live at **https://ajayhub21.github.io/MYFIT/**.
 
 Everything you record stays in your browser, on your device. There is no account and no server.
 
@@ -82,6 +83,9 @@ This is general guidance, not medical advice.
 `.github/workflows/deploy.yml` runs `npm ci`, lint, tests and `npm run build` on every push to `main`,
 then publishes `dist/` to the `gh-pages` branch. Vite's `base` is `/MYFIT/` for builds and preview.
 Free GitHub accounts can only show GitHub Pages of public repositories.
+
+To try the live site with the browser tests, set `MYFIT_URL=https://ajayhub21.github.io/MYFIT/` before
+`npm run test:e2e`. They use an empty browser of their own, so nobody's records are touched.
 
 ## Licences
 
