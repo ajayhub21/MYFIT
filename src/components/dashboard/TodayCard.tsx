@@ -141,7 +141,9 @@ function Finished({ session }: { session: Session }) {
         {session.endedAt && ` in ${formatDuration((session.endedAt - session.startedAt) / 1000)}`}
         {volume > 0 && `, ${formatNumber(volume)} kg lifted in total`}. Well done.
       </p>
-      <DayPhotos date={session.date} prompt="Take today’s photo" />
+      <div className={styles.photo}>
+        <DayPhotos date={session.date} prompt="Take today’s photo" />
+      </div>
     </>
   )
 }

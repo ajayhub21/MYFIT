@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "foods": "node scripts/make-foods.mjs",
     "athlete": "python scripts/build-athlete.py",
     "demos": "node scripts/render-demos.mjs"
   },

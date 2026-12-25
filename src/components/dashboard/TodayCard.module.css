@@ -40,6 +40,10 @@
   line-height: 1.5;
 }
 
+.photo {
+  margin-top: var(--space-4);
+}
+
 /* Runs to the edges of the card, so it is clear that there is more to the side. */
 .strip {
   display: flex;

@@ -37,6 +37,11 @@
     display var(--duration-fast) allow-discrete;
 }
 
+/* Whatever a page does with its own boxes, a closed menu is really gone. */
+.menu:not(:popover-open) {
+  display: none;
+}
+
 .menu:popover-open {
   opacity: 1;
   translate: 0 0;

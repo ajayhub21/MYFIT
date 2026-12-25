@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { cx } from '../../lib/cx'
 import { describeSet, nameSet, unitNames } from '../../state/describe'
 import { useAppDispatch } from '../../state/hooks'
@@ -22,6 +23,17 @@ interface SetListProps {
 export function SetList({ exercise, active, onChoose }: SetListProps) {
   const dispatch = useAppDispatch()
   const { sets, unit, id } = exercise
+  const listRef = useRef<HTMLOListElement>(null)
+  const seen = useRef(active)
+
+  // The next set comes into view above the rest timer, without scrolling by hand.
+  useEffect(() => {
+    if (seen.current === active) return
+    seen.current = active
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    listRef.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' })
+  }, [active])
+
   const change = (set: number, changes: Parameters<typeof editSet>[0]['changes']) => dispatch(editSet({ exercise: id, set, changes }))
 
   const add = (kind: SetKind) => {
@@ -31,7 +43,7 @@ export function SetList({ exercise, active, onChoose }: SetListProps) {
 
   return (
     <section aria-label="Sets">
-      <ol className={styles.sets}>
+      <ol ref={listRef} className={styles.sets}>
         {sets.map((set, i) => {
           const name = nameSet(exercise, i)
           if (i !== active)

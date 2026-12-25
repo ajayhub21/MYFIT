@@ -335,6 +335,12 @@ const facePull: FilmGuide = {
   ],
 }
 
+/**
+ * The camera often misses these from where the phone stands: elbows that bend straight towards it,
+ * and a small lean seen at an angle. So they are only mentioned when it does see them.
+ */
+const withoutPraise = (id: string, guide: FilmGuide): FilmGuide => ({ ...guide, rules: guide.rules.map((rule) => (rule.id === id ? { ...rule, good: undefined } : rule)) })
+
 /** Where the phone stands, in words that fit after "Stand your phone". */
 export function placeOf(view: number): string {
   if (view < 23) return 'straight in front of you'
@@ -380,11 +386,11 @@ export const filmGuides: ReadonlyMap<string, FilmGuide> = new Map([
   ['lying-leg-curl', legCurl],
   ['lunges', lunge],
   ['overhead-shoulder-press', shoulderPress],
-  ['dumbbell-lateral-raise', raise(handsLow, even)],
+  ['dumbbell-lateral-raise', withoutPraise('elbows', raise(handsLow, even))],
   [
     'rear-delt-raise',
     raise(even, { id: 'bent', when: 'most', measure: chestHeight, atMost: 0.6, good: 'You stay bent forward.', problem: 'You stand too upright', advice: 'Lean forward until your back is almost level.' }),
   ],
   ['single-arm-cable-lateral-raise', raise(handsLow, steady(9, 'Your body stays still.', 'You lean away from the machine', 'Stand tall and use a lighter weight.'))],
-  ['rope-face-pull', facePull],
+  ['rope-face-pull', withoutPraise('body', facePull)],
 ])

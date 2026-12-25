@@ -48,6 +48,8 @@
 }
 
 .active {
+  /* Clear of the bar at the top, and of the rest timer and buttons at the bottom. */
+  scroll-margin: 96px 0 184px;
   display: grid;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);

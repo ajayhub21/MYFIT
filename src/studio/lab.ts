@@ -34,20 +34,37 @@ function photograph(): void {
   context.drawImage(shot, 0, 0)
 }
 
+/** Puts the athlete and the phone in their places. */
+function setUp(id: string, mistake: string, off = 0, height = 0.9) {
+  const guide = filmGuides.get(id)!
+  const wrong = mistakes[id].find(({ name }) => name === mistake)
+  const demo = wrong ? spoil(demos.get(id)!, wrong) : demos.get(id)!
+  const turn = guide.view + off
+  stage.resize(360, 640)
+  stage.show(demo)
+  stage.look({ turn, tilt: 4 })
+  stage.camera.copy(phoneFor(reachOf(perform(demos.get(id)!, stage.rig, { fps: 3 })), turn, { height, aspect: 360 / 640 }))
+  return { guide, wrong, demo }
+}
+
 const lab = {
   ready: true,
   /** The names of the films to make: good form, and every deliberate mistake. */
   films: [...filmGuides.keys()].flatMap((id) => [[id, ''], ...mistakes[id].map(({ name }) => [id, name])]),
+  /** One second of a set as pictures, to make a real video file. Empty after the last repetition. */
+  shoot(id: string, mistake: string, second: number, { reps = 3, fps = 15 } = {}): string[] {
+    const { demo } = setUp(id, mistake)
+    const count = Math.round(setSeconds(demo, reps) * fps)
+    const pictures = Array.from({ length: Math.min(fps, count - second * fps) }, (_, i) => second * fps + i)
+    return pictures.map((i) => {
+      stage.seek(i / fps)
+      photograph()
+      return picture.toDataURL('image/jpeg', 0.92)
+    })
+  },
   /** Films a set and judges it, exactly as the app does with a video. */
   async film(id: string, mistake = '', { off = 0, height = 0.9, reps = 3, fps = 10 } = {}) {
-    const guide = filmGuides.get(id)!
-    const wrong = mistakes[id].find(({ name }) => name === mistake)
-    const demo = wrong ? spoil(demos.get(id)!, wrong) : demos.get(id)!
-    const turn = guide.view + off
-    stage.resize(360, 640)
-    stage.show(demo)
-    stage.look({ turn, tilt: 4 })
-    stage.camera.copy(phoneFor(reachOf(perform(demos.get(id)!, stage.rig, { fps: 3 })), turn, { height, aspect: 360 / 640 }))
+    const { guide, wrong, demo } = setUp(id, mistake, off, height)
     tracker.restart()
     const sights: Sight[] = []
     const seconds = setSeconds(demo, reps)

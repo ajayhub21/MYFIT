@@ -134,6 +134,7 @@
 
 .donePage > header p {
   color: var(--text-muted);
+  text-wrap: balance;
 }
 
 .seal {

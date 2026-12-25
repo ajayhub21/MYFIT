@@ -209,7 +209,7 @@ function FoodRow({ food, amount, open, onToggle, onAdd }: { food: Food; amount: 
 }
 
 /** Choose a unit and an amount, and see what it adds up to. */
-export function HowMuch({ food, start, action = 'Add', onAdd }: { food: Food; start: Amount; action?: string; onAdd: (amount: Amount) => void }) {
+function HowMuch({ food, start, onAdd }: { food: Food; start: Amount; onAdd: (amount: Amount) => void }) {
   const [{ unit, amount }, setAmount] = useState(start)
   const name = useId()
   const units = unitsOf(food)
@@ -245,7 +245,7 @@ export function HowMuch({ food, start, action = 'Add', onAdd }: { food: Food; st
         <strong>{formatNumber(total.kcal)}</strong> kcal, <strong>{formatNumber(total.protein)}</strong> g protein
       </p>
       <Button size="lg" onClick={() => onAdd({ unit, amount })}>
-        {action}
+        Add
       </Button>
     </div>
   )

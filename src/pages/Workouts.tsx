@@ -144,7 +144,7 @@ function Unassigned({ exercises }: { exercises: PlannedExercise[] }) {
         {exercises.map((exercise) => (
           <li key={exercise.id} className={styles.loose}>
             <DemoThumb demo={exercise.demo} />
-            <div>
+            <div className={styles.looseText}>
               <strong>{exercise.name}</strong>
               <p>{exercise.question ?? describePlan(exercise)}</p>
               <Button variant="secondary" size="sm" onClick={() => setOpen({ kind: exercise.question ? 'identify' : 'move', exercise })}>
